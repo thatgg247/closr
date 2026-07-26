@@ -5,10 +5,10 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#131312",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#ffffff",
     "splash": {
-      "backgroundColor": "#131312"
+      "backgroundColor": "#ffffff"
     },
     "ios": {
       "supportsTablet": false,
@@ -19,7 +19,7 @@
       "package": "com.tyara.closr",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#131312",
+        "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -30,7 +30,7 @@
       "bundler": "metro",
       "output": "single",
       "favicon": "./assets/favicon.png",
-      "backgroundColor": "#131312"
+      "backgroundColor": "#ffffff"
     }
   }
 }

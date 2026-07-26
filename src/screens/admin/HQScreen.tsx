@@ -5,7 +5,8 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { T, fmt, fmtK } from '../../lib/theme';
 import { notify } from '../../lib/notify';
-import { AppSettings, Closer, Deal, Match, MonthlyEarnings } from '../../types';
+import { projectUrl } from '../../lib/supabase';
+import { AppSettings, Closer, Deal, Integration, Match, MonthlyEarnings } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import * as api from '../../services/api';
 import { Avatar, Btn, Card, Input, Loading, StatusChip, STATUS_LABEL } from '../../components/ui';
@@ -19,17 +20,19 @@ export default function HQScreen() {
   const [deals, setDeals] = useState<Deal[]>([]);
   const [roster, setRoster] = useState<Closer[]>([]);
   const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [integrations, setIntegrations] = useState<Integration[]>([]);
   const [feeIn, setFeeIn] = useState('');
   const [pctIn, setPctIn] = useState('');
   const [showTable, setShowTable] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const [m, ms, ds, r, st] = await Promise.all([
+      const [m, ms, ds, r, st, ints] = await Promise.all([
         api.getMonthlyEarnings(), api.getAllMatches(), api.getAllDeals(),
-        api.getRoster(), api.getSettings(),
+        api.getRoster(), api.getSettings(), api.getIntegrations(),
       ]);
       setMonths(m); setMatches(ms); setDeals(ds); setRoster(r); setSettings(st);
+      setIntegrations(ints);
       setFeeIn(String(Math.round(st.placement_fee_cents / 100)));
       setPctIn(String(Number(st.residual_pct)));
     } catch (e: any) { notify('Could not load HQ', e.message); setMonths([]); }
@@ -188,6 +191,54 @@ export default function HQScreen() {
       </Card>
 
       <Card>
+        <Text style={s.panelTitle}>CRM connections — GHL, Salesforce, HubSpot & more</Text>
+        <Text style={[s.tSub, { marginBottom: 8 }]}>
+          One link per active business↔closer pairing. Any CRM (or Zapier/Make) that
+          can send a webhook posts to it, and closed sales log deals here automatically.
+          Per-CRM walkthroughs: docs/CRM_CONNECTIONS.md.
+        </Text>
+        {matches.filter((m) => m.status === 'active').length === 0 && (
+          <Text style={s.tSub}>No active matches yet — links appear here once a closer is activated.</Text>
+        )}
+        {matches.filter((m) => m.status === 'active').map((m) => {
+          const integ = integrations.find((i) => i.match_id === m.id);
+          const label = `${m.business?.company_name || m.business?.full_name || 'Business'} ↔ ${m.closer?.name}`;
+          const daysSilent = integ?.last_event_at
+            ? Math.floor((Date.now() - new Date(integ.last_event_at).getTime()) / 86400000)
+            : null;
+          const silent = integ && (daysSilent === null || daysSilent >= 7);
+          return (
+            <View key={m.id} style={{ paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: T.line }}>
+              <Text style={s.rosterName}>{label}</Text>
+              {integ ? (
+                <>
+                  <Text style={{ color: silent ? '#f87171' : T.good, fontSize: 11, marginTop: 3, fontWeight: '700' }}>
+                    {daysSilent === null
+                      ? '⚠️ No activity yet — CRM has never reported on this link'
+                      : silent
+                        ? `🚨 Silent for ${daysSilent} days — check that the client's CRM workflow is still on`
+                        : `✓ Reporting — last event ${daysSilent === 0 ? 'today' : daysSilent + 'd ago'}`}
+                  </Text>
+                  <Text selectable style={{ color: T.roseSoft, fontSize: 11, marginTop: 4 }}>
+                    {projectUrl}/functions/v1/ghl-webhook?token={integ.token}
+                  </Text>
+                </>
+              ) : (
+                <Btn
+                  title="Generate webhook link"
+                  ghost
+                  onPress={async () => {
+                    try { await api.createIntegration(m.business_id, m.id); load(); }
+                    catch (e: any) { notify('Hmm', e.message); }
+                  }}
+                />
+              )}
+            </View>
+          );
+        })}
+      </Card>
+
+      <Card>
         <Text style={s.panelTitle}>Commission settings</Text>
         <Text style={s.tSub}>Placement fee per match ($)</Text>
         <Input keyboardType="numeric" value={feeIn} onChangeText={setFeeIn} />
@@ -206,7 +257,7 @@ const s = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: T.shell },
   h: { color: T.ink, fontSize: 19, fontWeight: '800', marginBottom: 4 },
   sub: { color: T.muted, fontSize: 12.5, lineHeight: 19, marginBottom: 14 },
-  hero: { backgroundColor: 'rgba(255,214,10,.08)', borderColor: 'rgba(255,195,0,.35)' },
+  hero: { backgroundColor: 'rgba(31,111,235,.07)', borderColor: 'rgba(31,111,235,.3)' },
   heroVal: { color: T.roseSoft, fontSize: 34, fontWeight: '800', marginVertical: 4 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 10 },
   tile: { width: '48%', flexGrow: 1, marginBottom: 0 },

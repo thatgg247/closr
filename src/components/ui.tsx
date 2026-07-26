@@ -15,11 +15,11 @@ export const STATUS_LABEL: Record<MatchStatus, string> = {
 };
 
 const STATUS_COLOR: Record<MatchStatus, { bg: string; fg: string }> = {
-  new: { bg: 'rgba(255,195,0,.14)', fg: T.roseSoft },
-  intro_call: { bg: 'rgba(217,161,59,.15)', fg: T.warn },
-  fee_paid: { bg: 'rgba(31,160,142,.18)', fg: '#4ecdc4' },
-  active: { bg: 'rgba(63,174,114,.18)', fg: '#6ee7a0' },
-  ended: { bg: 'rgba(132,125,114,.18)', fg: T.muted },
+  new: { bg: 'rgba(31,111,235,.12)', fg: T.roseSoft },
+  intro_call: { bg: 'rgba(180,83,9,.12)', fg: T.warn },
+  fee_paid: { bg: 'rgba(14,116,144,.12)', fg: '#0e7490' },
+  active: { bg: 'rgba(21,128,61,.12)', fg: T.good },
+  ended: { bg: 'rgba(124,139,160,.15)', fg: T.muted },
 };
 
 export function StatusChip({ status }: { status: MatchStatus }) {
@@ -34,19 +34,19 @@ export function StatusChip({ status }: { status: MatchStatus }) {
 export function Avatar({
   initials, colors, size = 52,
 }: { initials: string; colors?: string[]; size?: number }) {
-  // Black & gold house style: dark disc, gold ring, gold initials.
+  // Blue & white house style: blue disc, white ring, white initials.
   // (`colors` kept in the signature for future per-closer photos/tints.)
   void colors;
   return (
     <View
       style={{
         width: size, height: size, borderRadius: size / 2,
-        backgroundColor: '#1d1a10',
-        borderWidth: Math.max(2, size * 0.04), borderColor: 'rgba(255,195,0,.6)',
+        backgroundColor: T.rose,
+        borderWidth: Math.max(2, size * 0.04), borderColor: 'rgba(255,255,255,.6)',
         alignItems: 'center', justifyContent: 'center',
       }}
     >
-      <Text style={{ color: T.roseSoft, fontWeight: '800', fontSize: size * 0.3 }}>{initials}</Text>
+      <Text style={{ color: '#fff', fontWeight: '800', fontSize: size * 0.3 }}>{initials}</Text>
     </View>
   );
 }

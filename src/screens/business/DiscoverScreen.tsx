@@ -144,7 +144,7 @@ const s = StyleSheet.create({
   actLike: { backgroundColor: T.rose, borderWidth: 0, width: 70, height: 70, borderRadius: 35 },
   actTxt: { fontSize: 24, color: '#fff', fontWeight: '700' },
   overlay: {
-    flex: 1, backgroundColor: 'rgba(8,8,8,.82)', alignItems: 'center',
+    flex: 1, backgroundColor: 'rgba(19,32,51,.5)', alignItems: 'center',
     justifyContent: 'center', padding: 26,
   },
   modal: {

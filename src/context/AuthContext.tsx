@@ -25,16 +25,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const loadProfile = async (s: Session | null) => {
-    if (!s?.user) { setProfile(null); return; }
-    setProfile(await getProfile(s.user.id));
+    try {
+      if (!s?.user) { setProfile(null); return; }
+      setProfile(await getProfile(s.user.id));
+    } catch {
+      setProfile(null); // never let a profile fetch failure hang the app
+    }
   };
 
   useEffect(() => {
-    supabase.auth.getSession().then(async ({ data }) => {
-      setSession(data.session);
-      await loadProfile(data.session);
-      setLoading(false);
-    });
+    supabase.auth
+      .getSession()
+      .then(async ({ data }) => {
+        setSession(data.session);
+        await loadProfile(data.session);
+      })
+      .catch(() => setSession(null))
+      .finally(() => setLoading(false));
     const { data: sub } = supabase.auth.onAuthStateChange(async (_e, s) => {
       setSession(s);
       await loadProfile(s);

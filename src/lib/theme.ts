@@ -1,22 +1,22 @@
 export const T = {
-  bg: '#0e0e0d',
-  shell: '#131312',
-  surface: '#1e1e1c',
-  card: '#232320',
-  card2: '#2a2a27',
-  line: '#33322e',
-  ink: '#f6f3ee',
-  ink2: '#c0bab0',
-  muted: '#847d72',
-  rose: '#FFC300',      // primary accent (gold)
-  roseSoft: '#FFD60A',  // bright accent for text on dark
-  onGold: '#171200',    // text color on gold buttons
-  chart1: '#B38A1D',    // chart-mark gold (validated for dark surfaces)
-  teal: '#1FA08E',
-  good: '#3fae72',
-  warn: '#d9a13b',
-  gradFrom: '#FFE359',
-  gradTo: '#DB9E00',
+  bg: '#e9eef6',
+  shell: '#ffffff',
+  surface: '#f6f8fc',
+  card: '#ffffff',
+  card2: '#f1f4fa',
+  line: '#dfe6f0',
+  ink: '#132033',
+  ink2: '#3f5570',
+  muted: '#7c8ba0',
+  rose: '#1F6FEB',      // primary accent (blue)
+  roseSoft: '#1450C8',  // deep accent for text on white
+  onGold: '#ffffff',    // text color on blue buttons
+  chart1: '#1F6FEB',    // chart-mark blue (validated for light surfaces)
+  teal: '#B8860B',      // residuals amber (validated pair with chart1)
+  good: '#15803d',
+  warn: '#b45309',
+  gradFrom: '#4AA8FF',
+  gradTo: '#1450C8',
   r: 18,
 };
 

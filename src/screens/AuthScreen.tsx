@@ -115,7 +115,7 @@ const s = StyleSheet.create({
     flex: 1, backgroundColor: T.card, borderWidth: 1, borderColor: T.line,
     borderRadius: 14, padding: 14, alignItems: 'center', gap: 6,
   },
-  roleOn: { borderColor: T.rose, backgroundColor: 'rgba(255,195,0,.08)' },
+  roleOn: { borderColor: T.rose, backgroundColor: 'rgba(31,111,235,.07)' },
   roleEmoji: { fontSize: 22 },
   roleTxt: { color: T.muted, fontSize: 11.5, fontWeight: '600', textAlign: 'center' },
   fine: { color: T.muted, fontSize: 11.5, textAlign: 'center', marginTop: 22, lineHeight: 17 },

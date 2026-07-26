@@ -3,9 +3,10 @@ import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { T, fmt } from '../../lib/theme';
 import { notify } from '../../lib/notify';
-import { Closer, Deal, Match } from '../../types';
+import { Closer, Deal, Lead, Match } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import * as api from '../../services/api';
+import { LeadCard } from '../../components/leads';
 import { Avatar, Btn, Card, EmptyMsg, Loading, StatusChip } from '../../components/ui';
 
 export default function CloserHomeScreen() {
@@ -13,6 +14,7 @@ export default function CloserHomeScreen() {
   const [me, setMe] = useState<Closer | null | undefined>(undefined);
   const [matches, setMatches] = useState<Match[]>([]);
   const [deals, setDeals] = useState<Deal[]>([]);
+  const [leads, setLeads] = useState<Lead[]>([]);
 
   const load = useCallback(async () => {
     if (!profile) return;
@@ -22,7 +24,11 @@ export default function CloserHomeScreen() {
       if (row) {
         const ms = await api.getCloserMatches(row.id);
         setMatches(ms);
-        setDeals(await api.getDealsForMatches(ms.map((m) => m.id)));
+        const ids = ms.map((m) => m.id);
+        const [ds, ls] = await Promise.all([
+          api.getDealsForMatches(ids), api.getLeadsByMatches(ids),
+        ]);
+        setDeals(ds); setLeads(ls);
       }
     } catch (e: any) { notify('Could not load your data', e.message); setMe(null); }
   }, [profile]);
@@ -74,6 +80,17 @@ export default function CloserHomeScreen() {
             </View>
           </Card>
 
+          {leads.filter((l) => l.status !== 'closed_won' && l.status !== 'closed_lost').length > 0 && (
+            <>
+              <Text style={s.section}>Your leads — go close 'em</Text>
+              {leads
+                .filter((l) => l.status !== 'closed_won' && l.status !== 'closed_lost')
+                .map((l) => (
+                  <LeadCard key={l.id} lead={l} defaultAmountCents={l.amount_cents} onChanged={load} />
+                ))}
+            </>
+          )}
+
           <Text style={s.section}>Your clients</Text>
           {matches.length === 0 && <EmptyMsg text="No matches yet — you're on the deck. Businesses are swiping. 💅" />}
           {matches.map((m) => (
@@ -104,7 +121,7 @@ const s = StyleSheet.create({
   meta: { color: T.muted, fontSize: 11.5, marginTop: 2 },
   statRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
   stat: {
-    flex: 1, backgroundColor: 'rgba(255,255,255,.05)', borderWidth: 1, borderColor: T.line,
+    flex: 1, backgroundColor: '#f4f7fd', borderWidth: 1, borderColor: T.line,
     borderRadius: 12, paddingVertical: 9, alignItems: 'center',
   },
   statV: { color: T.ink, fontSize: 14, fontWeight: '800' },

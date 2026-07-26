@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase';
 import {
-  AppSettings, Closer, Deal, Match, MatchStatus, MonthlyEarnings, Profile,
+  AppSettings, Closer, Deal, Integration, Lead, Match, MatchStatus,
+  MonthlyEarnings, Offer, Profile,
 } from '../types';
 
 const throwIf = (error: { message: string } | null) => {
@@ -157,6 +158,81 @@ export async function getMyCloserRow(profileId: string): Promise<Closer | null> 
     .eq('profile_id', profileId)
     .maybeSingle();
   return (data as Closer) ?? null;
+}
+
+// ---------- offers ----------
+export async function getMyOffers(businessId: string): Promise<Offer[]> {
+  const { data, error } = await supabase
+    .from('offers').select('*').eq('business_id', businessId)
+    .eq('is_active', true).order('created_at');
+  throwIf(error);
+  return data as Offer[];
+}
+
+export async function createOffer(
+  businessId: string, name: string, priceCents: number
+): Promise<Offer> {
+  const { data, error } = await supabase
+    .from('offers')
+    .insert({ business_id: businessId, name, price_cents: priceCents })
+    .select('*').single();
+  throwIf(error);
+  return data as Offer;
+}
+
+// ---------- leads ----------
+export async function getBusinessLeads(businessId: string): Promise<Lead[]> {
+  const { data, error } = await supabase
+    .from('leads').select('*').eq('business_id', businessId)
+    .order('created_at', { ascending: false });
+  throwIf(error);
+  return data as Lead[];
+}
+
+export async function getLeadsByMatches(matchIds: string[]): Promise<Lead[]> {
+  if (!matchIds.length) return [];
+  const { data, error } = await supabase
+    .from('leads').select('*').in('match_id', matchIds)
+    .order('created_at', { ascending: false });
+  throwIf(error);
+  return data as Lead[];
+}
+
+export async function createLead(lead: {
+  business_id: string; name: string; email?: string; phone?: string;
+  offer_id?: string | null; match_id?: string | null;
+}): Promise<Lead> {
+  const { data, error } = await supabase.from('leads').insert(lead).select('*').single();
+  throwIf(error);
+  return data as Lead;
+}
+
+export async function updateLead(
+  id: string,
+  patch: Partial<Pick<Lead, 'status' | 'amount_cents' | 'match_id' | 'note' | 'offer_id'>>
+): Promise<Lead> {
+  const { data, error } = await supabase
+    .from('leads').update(patch).eq('id', id).select('*').single();
+  throwIf(error);
+  return data as Lead;
+}
+
+// ---------- integrations (GHL webhook links) ----------
+export async function getIntegrations(): Promise<Integration[]> {
+  const { data, error } = await supabase.from('integrations').select('*');
+  throwIf(error);
+  return data as Integration[];
+}
+
+export async function createIntegration(
+  businessId: string, matchId: string
+): Promise<Integration> {
+  const { data, error } = await supabase
+    .from('integrations')
+    .insert({ business_id: businessId, match_id: matchId })
+    .select('*').single();
+  throwIf(error);
+  return data as Integration;
 }
 
 export async function getProfile(id: string): Promise<Profile | null> {

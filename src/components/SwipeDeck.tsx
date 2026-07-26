@@ -12,7 +12,7 @@ const THRESHOLD = W * 0.28;
 function CardFace({ closer }: { closer: Closer }) {
   return (
     <View style={s.face}>
-      <View style={[s.top, { backgroundColor: 'rgba(255,195,0,.07)' }]}>
+      <View style={[s.top, { backgroundColor: 'rgba(31,111,235,.08)' }]}>
         <View style={s.badgeRow}>
           <View style={s.pill}><Text style={s.pillTxt}>✦ VETTED BY TYARA</Text></View>
           <View style={s.pill}><Text style={[s.pillTxt, { color: T.ink2 }]}>{closer.streak_label}</Text></View>
@@ -139,10 +139,10 @@ const s = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between',
   },
   pill: {
-    backgroundColor: 'rgba(0,0,0,.45)', borderWidth: 1, borderColor: 'rgba(255,255,255,.18)',
+    backgroundColor: 'rgba(255,255,255,.88)', borderWidth: 1, borderColor: 'rgba(31,111,235,.25)',
     paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999,
   },
-  pillTxt: { fontSize: 10.5, fontWeight: '700', color: '#ffe27a', letterSpacing: 0.5 },
+  pillTxt: { fontSize: 10.5, fontWeight: '700', color: '#1450C8', letterSpacing: 0.5 },
   body: { flex: 1.1, padding: 16, gap: 9 },
   nameRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' },
   name: { color: T.ink, fontSize: 22, fontWeight: '800' },
@@ -154,7 +154,7 @@ const s = StyleSheet.create({
   nicheTxt: { color: T.onGold, fontSize: 10.5, fontWeight: '700', letterSpacing: 0.6 },
   statRow: { flexDirection: 'row', gap: 8 },
   stat: {
-    flex: 1, backgroundColor: 'rgba(255,255,255,.05)', borderWidth: 1, borderColor: T.line,
+    flex: 1, backgroundColor: '#f4f7fd', borderWidth: 1, borderColor: T.line,
     borderRadius: 12, paddingVertical: 8, alignItems: 'center',
   },
   statV: { color: T.ink, fontSize: 15, fontWeight: '800' },

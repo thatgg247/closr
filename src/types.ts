@@ -54,6 +54,43 @@ export interface AppSettings {
   residual_pct: number;
 }
 
+export type LeadStatus = 'new' | 'contacted' | 'call_booked' | 'closed_won' | 'closed_lost';
+
+export interface Offer {
+  id: string;
+  business_id: string;
+  name: string;
+  price_cents: number;
+  description: string;
+  is_active: boolean;
+}
+
+export interface Lead {
+  id: string;
+  business_id: string;
+  offer_id: string | null;
+  match_id: string | null;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  status: LeadStatus;
+  amount_cents: number | null;
+  external_id: string | null;
+  source: string;
+  note: string | null;
+  deal_id: string | null;
+  created_at: string;
+}
+
+export interface Integration {
+  id: string;
+  business_id: string;
+  match_id: string;
+  token: string;
+  source: string;
+  last_event_at: string | null;
+}
+
 export interface MonthlyEarnings {
   month: string;
   fees_cents: number | null;
